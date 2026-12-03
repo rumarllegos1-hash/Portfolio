@@ -1,0 +1,391 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#0b0f19">
+  <meta name="description" content="Rumar Llegos builds offline-first web applications, OCR and payroll utilities, POS systems, and operational portals.">
+  <title>Rumar Llegos — Full-Stack Systems Builder</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <style>
+    :root {
+      color-scheme: dark;
+      --bg:#0b0f19; --bg2:#101827; --surface:rgba(20,30,47,.76); --surface2:#172338;
+      --text:#edf4ff; --muted:#9aabc2; --line:rgba(168,190,220,.15);
+      --accent:#55d8e8; --accent2:#70e0ad; --accentText:#07151b;
+      --shadow:0 18px 55px rgba(0,0,0,.24); --radius:22px; --radius-sm:14px;
+      --nav:rgba(11,15,25,.78); --chip:rgba(85,216,232,.1); --input:rgba(9,16,28,.72);
+      --glow:rgba(85,216,232,.12);
+    }
+    [data-theme="clay"] {
+      color-scheme:light; --bg:#eee9e1; --bg2:#e7e0d5; --surface:#f5f0e8; --surface2:#e9e1d6;
+      --text:#29333b; --muted:#65717a; --line:rgba(90,83,70,.12); --accent:#247e78; --accent2:#b46c48;
+      --accentText:#fff; --shadow:9px 9px 24px rgba(119,107,88,.14),-8px -8px 22px rgba(255,255,255,.78);
+      --nav:rgba(238,233,225,.88); --chip:rgba(36,126,120,.1); --input:#eee8df; --glow:rgba(36,126,120,.09);
+    }
+    [data-theme="hud"] {
+      color-scheme:dark; --bg:#07090d; --bg2:#0c1018; --surface:rgba(16,21,30,.92); --surface2:#111a27;
+      --text:#f2f5f8; --muted:#a1acb9; --line:rgba(255,255,255,.13); --accent:#ff4e59; --accent2:#f1c75b;
+      --accentText:#17090b; --shadow:0 0 0 1px rgba(255,78,89,.08),0 18px 55px rgba(0,0,0,.45);
+      --nav:rgba(7,9,13,.88); --chip:rgba(255,78,89,.11); --input:#0a0f17; --glow:rgba(255,78,89,.1);
+    }
+    *{box-sizing:border-box} html{scroll-behavior:smooth;scroll-padding-top:92px}
+    body{margin:0;background:radial-gradient(ellipse at 78% 8%,var(--glow),transparent 34%),var(--bg);color:var(--text);font-family:Manrope,system-ui,sans-serif;line-height:1.65;transition:background .3s,color .3s}
+    a{color:inherit;text-decoration:none} button,input,select,textarea{font:inherit}
+    button{cursor:pointer} .container{width:min(1160px,calc(100% - 40px));margin-inline:auto}
+    .mono,.eyebrow,.tag,.stat,.project-index{font-family:"DM Mono",monospace}
+    .eyebrow{font-size:.76rem;letter-spacing:.14em;text-transform:uppercase;color:var(--accent);font-weight:500}
+    h1,h2,h3,p{margin-top:0} h1{font-size:clamp(2.8rem,7vw,5.8rem);line-height:1.02;letter-spacing:-.065em;margin:20px 0}
+    h2{font-size:clamp(2rem,4vw,3.2rem);letter-spacing:-.05em;line-height:1.1;margin-bottom:14px}
+    h3{letter-spacing:-.025em;line-height:1.25} .muted{color:var(--muted)} .accent{color:var(--accent)}
+    .section{padding:104px 0} .section-head{max-width:720px;margin-bottom:38px}
+    .section-head p{color:var(--muted);font-size:1.04rem}
+    .navbar{position:sticky;top:0;z-index:50;background:var(--nav);backdrop-filter:blur(18px);border-bottom:1px solid var(--line)}
+    .nav-inner{height:76px;display:flex;align-items:center;justify-content:space-between;gap:22px}
+    .brand{font-weight:800;letter-spacing:-.04em;font-size:1.08rem;white-space:nowrap}.brand span{color:var(--accent)}
+    .nav-links{display:flex;align-items:center;gap:25px;color:var(--muted);font-size:.86rem}
+    .nav-links a:hover,.footer-links a:hover{color:var(--accent)}
+    .nav-actions{display:flex;align-items:center;gap:10px}
+    .theme-wrap{position:relative}
+    .theme-pill{display:flex;align-items:center;gap:8px;border:1px solid var(--line);background:var(--surface);color:var(--text);border-radius:999px;padding:9px 12px;font-size:.78rem;font-weight:700}
+    .theme-menu{position:absolute;right:0;top:calc(100% + 10px);width:220px;padding:8px;background:var(--surface);border:1px solid var(--line);border-radius:16px;box-shadow:var(--shadow);display:none}
+    .theme-menu.open{display:block}.theme-option{display:flex;width:100%;align-items:center;gap:10px;padding:11px;border:0;background:transparent;color:var(--text);border-radius:10px;text-align:left;font-size:.85rem}
+    .theme-option:hover,.theme-option[aria-checked="true"]{background:var(--chip)}
+    .theme-dot{width:10px;height:10px;border-radius:50%;background:var(--dot);box-shadow:0 0 0 3px color-mix(in srgb,var(--dot),transparent 84%)}
+    .menu-toggle{display:none;background:transparent;color:var(--text);border:1px solid var(--line);border-radius:10px;padding:9px}
+    .btn{display:inline-flex;align-items:center;justify-content:center;gap:9px;border:1px solid var(--line);border-radius:999px;padding:13px 19px;font-weight:800;font-size:.88rem;transition:transform .2s,background .2s,border-color .2s}
+    .btn:hover{transform:translateY(-2px)}.btn-primary{background:var(--accent);color:var(--accentText);border-color:transparent}
+    .btn-secondary{background:var(--surface);color:var(--text)}.btn-small{padding:9px 13px;font-size:.8rem}
+    .hero{padding:95px 0 78px;min-height:650px;display:flex;align-items:center;position:relative;overflow:hidden}
+    .hero:after{content:"";position:absolute;width:480px;height:480px;border:1px solid var(--line);border-radius:50%;right:-150px;top:25px;box-shadow:0 0 0 45px var(--glow),0 0 0 95px color-mix(in srgb,var(--glow),transparent 45%);pointer-events:none}
+    .hero-grid{display:grid;grid-template-columns:1.35fr .65fr;gap:55px;align-items:center;position:relative;z-index:1}
+    .hero-copy{max-width:780px}.hero-copy .lead{font-size:clamp(1.05rem,2vw,1.24rem);color:var(--muted);max-width:690px;line-height:1.8}
+    .hero-actions{display:flex;gap:12px;flex-wrap:wrap;margin:30px 0 32px}
+    .stats{display:flex;gap:10px;flex-wrap:wrap}.stat{font-size:.72rem;color:var(--muted);padding:9px 12px;border:1px solid var(--line);border-radius:999px;background:var(--surface)}
+    .hero-card{background:linear-gradient(145deg,var(--surface),var(--surface2));border:1px solid var(--line);border-radius:28px;padding:25px;box-shadow:var(--shadow);transform:rotate(1deg)}
+    .terminal-top{display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid var(--line);padding-bottom:15px;margin-bottom:20px}
+    .dots{display:flex;gap:6px}.dots i{width:8px;height:8px;border-radius:50%;background:var(--muted);opacity:.5}
+    .terminal-line{font: .78rem/2 "DM Mono",monospace;color:var(--muted)}.terminal-line b{color:var(--accent);font-weight:500}
+    .terminal-line .ok{color:var(--accent2)}.terminal-metric{display:flex;justify-content:space-between;padding:13px 0;border-bottom:1px solid var(--line);font-size:.82rem}
+    .terminal-metric strong{color:var(--accent2);font-family:"DM Mono",monospace}
+    .grid-4{display:grid;grid-template-columns:repeat(4,1fr);gap:16px}
+    .card{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:23px;box-shadow:var(--shadow);transition:transform .25s,border-color .25s,background .25s}
+    [data-theme="clay"] .card{border:0;border-radius:26px;box-shadow:var(--shadow)}
+    .card:hover{transform:translateY(-5px);border-color:color-mix(in srgb,var(--accent),transparent 50%)}
+    .icon-box{width:44px;height:44px;border-radius:14px;background:var(--chip);display:grid;place-items:center;color:var(--accent);margin-bottom:19px}
+    .card h3{font-size:1.05rem;margin-bottom:10px}.card p{font-size:.88rem;color:var(--muted);margin-bottom:0}
+    .projects-toolbar{display:flex;justify-content:space-between;align-items:center;gap:20px;margin-bottom:22px;flex-wrap:wrap}
+    .filters{display:flex;gap:8px;flex-wrap:wrap}.filter{border:1px solid var(--line);background:transparent;color:var(--muted);padding:9px 14px;border-radius:999px;font-size:.8rem;font-weight:700}
+    .filter.active,.filter:hover{background:var(--chip);color:var(--accent);border-color:var(--accent)}
+    .project-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:17px}
+    .project-card{padding:0;overflow:hidden;display:flex;flex-direction:column}.project-visual{height:158px;padding:19px;position:relative;overflow:hidden;background:linear-gradient(135deg,var(--surface2),var(--bg2));border-bottom:1px solid var(--line)}
+    .project-visual:before{content:"";position:absolute;width:180px;height:180px;border:1px solid var(--line);border-radius:50%;right:-35px;top:-70px;box-shadow:0 0 0 24px var(--glow),0 0 0 52px color-mix(in srgb,var(--glow),transparent 55%)}
+    .visual-label{position:relative;z-index:1;font: .72rem "DM Mono",monospace;color:var(--accent);letter-spacing:.1em}
+    .visual-window{position:absolute;bottom:17px;left:20px;right:20px;height:58px;border:1px solid var(--line);background:color-mix(in srgb,var(--surface),transparent 12%);border-radius:10px;padding:10px;display:flex;gap:7px;align-items:end}
+    .visual-window i{display:block;height:var(--h);flex:1;border-radius:4px 4px 1px 1px;background:var(--accent);opacity:var(--o,.65)}
+    .project-body{padding:21px;display:flex;flex-direction:column;flex:1}.project-body h3{font-size:1.08rem;margin:8px 0 11px}
+    .project-index{font-size:.7rem;color:var(--accent)}.problem{font-size:.84rem;color:var(--muted);margin-bottom:14px}
+    .feature-line{font-size:.78rem;margin:0 0 14px}.feature-line b{color:var(--text)}
+    .tags{display:flex;gap:6px;flex-wrap:wrap;margin:0 0 18px}.tag{font-size:.67rem;color:var(--muted);background:var(--chip);border:1px solid var(--line);padding:5px 8px;border-radius:7px}
+    .project-body .btn{margin-top:auto;align-self:flex-start}.project-card[hidden]{display:none!important}.field[hidden]{display:none!important}
+    .arsenal{display:grid;grid-template-columns:repeat(3,1fr);gap:17px}
+    .arsenal h3{display:flex;gap:10px;align-items:center;font-size:1rem}.arsenal .tags{margin:16px 0 0}
+    .workflow{display:grid;grid-template-columns:.75fr 1.25fr;gap:45px;align-items:start}
+    .workflow-list{display:grid;gap:12px}.workflow-step{display:flex;gap:14px;padding:17px;border:1px solid var(--line);border-radius:16px;background:var(--surface)}
+    .step-no{font: .8rem "DM Mono";color:var(--accent);padding-top:2px}.workflow-step strong{display:block;font-size:.9rem}.workflow-step span{color:var(--muted);font-size:.8rem}
+    .contact-panel{display:grid;grid-template-columns:.8fr 1.2fr;gap:35px;padding:35px;border:1px solid var(--line);border-radius:28px;background:linear-gradient(140deg,var(--surface),var(--surface2));box-shadow:var(--shadow)}
+    .contact-intro p{color:var(--muted)}.contact-links{display:flex;gap:9px;flex-wrap:wrap;margin-top:23px}
+    .mode-switch{display:inline-flex;gap:4px;padding:5px;background:var(--bg2);border:1px solid var(--line);border-radius:999px;margin-bottom:22px}
+    .mode-switch button{border:0;border-radius:999px;background:transparent;color:var(--muted);font-size:.78rem;padding:10px 13px;font-weight:800}
+    .mode-switch button.active{background:var(--accent);color:var(--accentText)}
+    .form-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}.field{display:flex;flex-direction:column;gap:7px}.field.full{grid-column:1/-1}
+    .field label{font-size:.78rem;font-weight:800}.field input,.field select,.field textarea{width:100%;padding:12px 13px;border:1px solid var(--line);border-radius:12px;background:var(--input);color:var(--text);outline:none}
+    .field input:focus,.field select:focus,.field textarea:focus{border-color:var(--accent);box-shadow:0 0 0 3px var(--glow)}
+    .field textarea{min-height:108px;resize:vertical}.field select option{background:var(--bg2);color:var(--text)}
+    .form-actions{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:16px}.form-note{font-size:.72rem;color:var(--muted)}
+    footer{padding:28px 0;border-top:1px solid var(--line);color:var(--muted);font-size:.8rem}
+    .footer-inner{display:flex;justify-content:space-between;gap:20px;align-items:center;flex-wrap:wrap}.footer-links{display:flex;gap:18px}
+    .modal-backdrop{position:fixed;inset:0;z-index:100;background:rgba(2,5,10,.76);backdrop-filter:blur(8px);display:none;align-items:center;justify-content:center;padding:20px}
+    .modal-backdrop.open{display:flex}.modal{width:min(820px,100%);max-height:min(90vh,900px);overflow:auto;background:var(--bg2);border:1px solid var(--line);border-radius:24px;box-shadow:0 30px 100px rgba(0,0,0,.5);position:relative}
+    .modal-head{padding:26px 28px 18px;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;gap:18px}
+    .modal-head h2{font-size:1.6rem;margin:6px 0}.modal-close{border:1px solid var(--line);background:var(--surface);color:var(--text);border-radius:11px;width:40px;height:40px;flex:none}
+    .modal-content{padding:25px 28px 30px}.modal-content h3{font-size:1rem;margin:23px 0 8px}.modal-content p,.modal-content li{font-size:.88rem;color:var(--muted)}
+    .architecture{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:13px}.arch-node{border:1px solid var(--line);background:var(--surface);border-radius:13px;padding:14px;text-align:center;font-size:.76rem}
+    .arch-node i{display:block;color:var(--accent);margin-bottom:7px}.carousel{position:relative;margin-top:15px;border-radius:16px;overflow:hidden;border:1px solid var(--line);background:var(--surface);min-height:170px;display:grid;place-items:center;text-align:center;padding:25px}
+    .carousel strong{display:block;color:var(--accent);font: .8rem "DM Mono";margin-bottom:7px}.carousel p{margin:0;font-size:.8rem}
+    .carousel-controls{display:flex;align-items:center;justify-content:center;gap:12px;margin-top:12px}.carousel-controls button{border:1px solid var(--line);background:var(--surface);color:var(--text);border-radius:10px;padding:7px 11px}
+    .toast{position:fixed;z-index:150;bottom:24px;left:50%;transform:translate(-50%,20px);opacity:0;pointer-events:none;background:var(--text);color:var(--bg);padding:12px 18px;border-radius:999px;font-size:.82rem;font-weight:800;box-shadow:var(--shadow);transition:.25s}
+    .toast.show{opacity:1;transform:translate(-50%,0)}
+    .reveal{opacity:0;transform:translateY(18px);transition:opacity .65s ease,transform .65s ease}.reveal.visible{opacity:1;transform:none}
+    .empty-state{display:none;grid-column:1/-1;text-align:center;color:var(--muted);padding:35px}
+    :focus-visible{outline:2px solid var(--accent);outline-offset:3px}
+    @media(max-width:1000px){.grid-4{grid-template-columns:repeat(2,1fr)}.project-grid{grid-template-columns:repeat(2,1fr)}.hero-grid{grid-template-columns:1fr .72fr;gap:28px}.nav-links{gap:14px}.arsenal{grid-template-columns:1fr 1fr}}
+    @media(max-width:760px){
+      .container{width:min(100% - 30px,600px)}.section{padding:76px 0}.nav-inner{height:68px}.menu-toggle{display:grid;place-items:center}
+      .nav-links{display:none;position:absolute;top:68px;left:0;right:0;padding:18px 22px 22px;background:var(--nav);backdrop-filter:blur(18px);border-bottom:1px solid var(--line);flex-direction:column;align-items:stretch;gap:0}
+      .nav-links.open{display:flex}.nav-links a{padding:12px 4px;border-bottom:1px solid var(--line)}
+      .hero{padding:68px 0 55px;min-height:auto}.hero-grid{grid-template-columns:1fr}.hero-card{max-width:480px;transform:none}.hero:after{right:-260px}
+      .project-grid{grid-template-columns:1fr 1fr}.contact-panel{grid-template-columns:1fr;padding:25px}.workflow{grid-template-columns:1fr;gap:25px}
+    }
+    @media(max-width:520px){
+      h1{font-size:clamp(2.6rem,14vw,4rem)}.grid-4,.project-grid,.arsenal{grid-template-columns:1fr}.projects-toolbar{align-items:flex-start}
+      .theme-pill{padding:9px}.theme-pill span{display:none}.hero-actions .btn{width:100%}.form-grid{grid-template-columns:1fr}.field.full{grid-column:auto}
+      .mode-switch{display:flex;width:100%}.mode-switch button{flex:1;padding:10px 8px;font-size:.7rem}
+      .architecture{grid-template-columns:1fr}.modal-head,.modal-content{padding-left:20px;padding-right:20px}
+      .footer-inner{align-items:flex-start;flex-direction:column}.stats{gap:7px}.stat{font-size:.65rem}
+    }
+    @media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;transition:none!important;animation:none!important}.reveal{opacity:1;transform:none}}
+  </style>
+</head>
+<body data-theme="executive">
+  <header class="navbar">
+    <div class="container nav-inner">
+      <a class="brand" href="#home" aria-label="Rumar Llegos home">RUMAR<span>.</span></a>
+      <nav class="nav-links" id="navLinks" aria-label="Main navigation">
+        <a href="#services">Capabilities</a><a href="#projects">Case Studies</a><a href="#arsenal">Tech Stack</a><a href="#contact">Contact</a>
+      </nav>
+      <div class="nav-actions">
+        <div class="theme-wrap">
+          <button class="theme-pill" id="themeButton" aria-haspopup="true" aria-expanded="false"><i data-lucide="palette"></i><span id="themeLabel">Executive Glass</span><i data-lucide="chevron-down"></i></button>
+          <div class="theme-menu" id="themeMenu" role="menu" aria-label="Choose website theme">
+            <button class="theme-option" role="menuitemradio" aria-checked="true" data-theme-choice="executive"><i class="theme-dot" style="--dot:#55d8e8"></i> Executive Glassmorphism</button>
+            <button class="theme-option" role="menuitemradio" aria-checked="false" data-theme-choice="clay"><i class="theme-dot" style="--dot:#247e78"></i> Soft Claymorphism</button>
+            <button class="theme-option" role="menuitemradio" aria-checked="false" data-theme-choice="hud"><i class="theme-dot" style="--dot:#ff4e59"></i> Cyber HUD Dark</button>
+          </div>
+        </div>
+        <button class="menu-toggle" id="menuToggle" aria-label="Open navigation menu" aria-expanded="false"><i data-lucide="menu"></i></button>
+      </div>
+    </div>
+  </header>
+
+  <main id="home">
+    <section class="hero">
+      <div class="container hero-grid">
+        <div class="hero-copy reveal">
+          <div class="eyebrow">Full-stack development · Operations automation</div>
+          <h1>Make complex work<br><span class="accent">run simpler.</span></h1>
+          <p class="lead">I'm <strong>Rumar Llegos</strong> — a Full-Stack Systems Builder &amp; Operations Automation Specialist. I turn complex business workflows across HR, billing, logistics, enrollment, and retail into fast, reliable software that reduces manual work and recurring cloud costs.</p>
+          <p class="muted">I build offline-first web applications, custom OCR &amp; payroll utilities, POS systems, and cross-functional operational portals that eliminate manual bottlenecks and paid cloud bloat.</p>
+          <div class="hero-actions">
+            <a class="btn btn-primary" href="#projects">View Case Studies <i data-lucide="arrow-up-right"></i></a>
+            <a class="btn btn-secondary" href="#contact">Book a Project / Hire Me <i data-lucide="send"></i></a>
+          </div>
+          <div class="stats"><span class="stat">◈ Offline-First Architecture</span><span class="stat">◈ Zero-Cloud-Fee Local Systems</span><span class="stat">◈ End-to-End Operations + Dev</span></div>
+          <p class="muted" style="font-size:.82rem;margin-top:20px">Metro Manila, Philippines · Available for Remote, Hybrid &amp; Client Commissions</p>
+        </div>
+        <aside class="hero-card reveal" aria-label="Systems status preview">
+          <div class="terminal-top"><div class="dots"><i></i><i></i><i></i></div><span class="mono muted" style="font-size:.68rem">SYSTEMS_OVERVIEW</span><i data-lucide="activity" class="accent"></i></div>
+          <div class="terminal-line"><b>rumar@builder</b>:~$ workflow.optimize()</div>
+          <div class="terminal-line">Loading operational modules...</div>
+          <div class="terminal-line"><span class="ok">✓</span> Local-first data architecture</div>
+          <div class="terminal-line"><span class="ok">✓</span> Human-centered workflows</div>
+          <div class="terminal-line"><span class="ok">✓</span> Automation + validation</div>
+          <div class="terminal-metric"><span class="muted">Manual bottlenecks</span><strong>REDUCED</strong></div>
+          <div class="terminal-metric"><span class="muted">Data ownership</span><strong>LOCAL-FIRST</strong></div>
+          <div class="terminal-metric" style="border:0"><span class="muted">Deployment mindset</span><strong>LEAN + RELIABLE</strong></div>
+          <div class="terminal-line" style="margin-top:12px"><b>status</b>: <span class="ok">ready_to_build</span><span class="accent"> ▌</span></div>
+        </aside>
+      </div>
+    </section>
+
+    <section class="section" id="services">
+      <div class="container">
+        <div class="section-head reveal"><div class="eyebrow">How I help</div><h2>Software that fits the way work gets done.</h2><p>From the first workflow map to a usable deployment, I connect practical operations knowledge with thoughtful engineering.</p></div>
+        <div class="grid-4">
+          <article class="card reveal"><div class="icon-box"><i data-lucide="app-window"></i></div><h3>Custom Web Apps &amp; PWAs</h3><p>React, Vanilla JS, HTML5/CSS3, and Ionic applications that install across desktop and mobile, with offline resilience and responsive interfaces.</p></article>
+          <article class="card reveal"><div class="icon-box"><i data-lucide="workflow"></i></div><h3>Operations, Billing &amp; HR Portals</h3><p>Role-based dashboards, SOA/ATD logistics tracking, quarterly billing trackers, document workflows, and compliance monitoring.</p></article>
+          <article class="card reveal"><div class="icon-box"><i data-lucide="scan-text"></i></div><h3>Desktop Automation &amp; OCR Engines</h3><p>Python, CustomTkinter, Tesseract OCR, and PyMuPDF utilities that split, validate, and organize large volumes of PDFs and payslips locally.</p></article>
+          <article class="card reveal"><div class="icon-box"><i data-lucide="server"></i></div><h3>Self-Hosted &amp; Local-Network Systems</h3><p>Node.js, Express, SQLite, and Tailscale LAN/remote setups for dependable access and business data ownership without recurring server bills.</p></article>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="projects" style="background:var(--bg2)">
+      <div class="container">
+        <div class="section-head reveal"><div class="eyebrow">Selected work</div><h2>Built around real operational problems.</h2><p>Explore the systems, the friction they address, and the architecture behind each solution. These case studies describe project capabilities; add production screenshots and live demo links as they become available.</p></div>
+        <div class="projects-toolbar reveal">
+          <div class="filters" role="group" aria-label="Filter projects">
+            <button class="filter active" data-filter="all" aria-pressed="true">All</button>
+            <button class="filter" data-filter="enterprise" aria-pressed="false">Enterprise &amp; Ops</button>
+            <button class="filter" data-filter="desktop" aria-pressed="false">Desktop &amp; OCR</button>
+            <button class="filter" data-filter="pos" aria-pressed="false">POS &amp; Specialized Apps</button>
+          </div>
+          <span class="muted mono" id="projectCount" style="font-size:.72rem">06 PROJECTS</span>
+        </div>
+        <div class="project-grid" id="projectGrid">
+          <article class="card project-card reveal" data-category="desktop" data-project="0">
+            <div class="project-visual"><span class="visual-label">01 / DOCUMENT AUTOMATION</span><div class="visual-window"><i style="--h:35%;--o:.35"></i><i style="--h:80%"></i><i style="--h:56%;--o:.8"></i><i style="--h:95%"></i><i style="--h:48%;--o:.45"></i><i style="--h:72%"></i></div></div>
+            <div class="project-body"><span class="project-index">DESKTOP &amp; OCR</span><h3>Offline Payslip OCR &amp; Auto-Splitter Suite</h3><p class="problem"><b>Problem solved:</b> Manual sorting and checking of multi-client payslip PDFs is repetitive, slow, and prone to errors.</p><p class="feature-line"><b>Key features:</b> OCR extraction, calculation validation, auto-splitting, folder organization, Excel/ZIP exports, and vault search.</p><div class="tags"><span class="tag">Python</span><span class="tag">Tesseract OCR</span><span class="tag">PyMuPDF</span><span class="tag">SQLite</span></div><button class="btn btn-secondary btn-small case-button">View Case Study <i data-lucide="arrow-up-right"></i></button></div>
+          </article>
+          <article class="card project-card reveal" data-category="enterprise" data-project="1">
+            <div class="project-visual"><span class="visual-label">02 / SELF-HOSTED OPERATIONS</span><div class="visual-window"><i style="--h:65%"></i><i style="--h:38%"></i><i style="--h:88%"></i><i style="--h:55%"></i><i style="--h:76%"></i><i style="--h:44%"></i></div></div>
+            <div class="project-body"><span class="project-index">ENTERPRISE &amp; OPS</span><h3>24/7 Self-Hosted Payslip &amp; Billing Trackers</h3><p class="problem"><b>Problem solved:</b> Disconnected client delivery records and quarterly billing follow-ups create missed handoffs and duplicate work.</p><p class="feature-line"><b>Key features:</b> Multi-purchaser delivery tracking, billing cycles, local-network PWA access, and remote connectivity.</p><div class="tags"><span class="tag">Node.js</span><span class="tag">Express</span><span class="tag">SQLite</span><span class="tag">PWA</span><span class="tag">Tailscale</span></div><button class="btn btn-secondary btn-small case-button">View Case Study <i data-lucide="arrow-up-right"></i></button></div>
+          </article>
+          <article class="card project-card reveal" data-category="pos" data-project="2">
+            <div class="project-visual"><span class="visual-label">03 / ENROLLMENT &amp; QUEUE</span><div class="visual-window"><i style="--h:88%"></i><i style="--h:62%"></i><i style="--h:72%"></i><i style="--h:42%"></i><i style="--h:95%"></i><i style="--h:58%"></i></div></div>
+            <div class="project-body"><span class="project-index">POS &amp; SPECIALIZED APPS</span><h3>Maritime Enrollment &amp; Voice PA Queue System</h3><p class="problem"><b>Problem solved:</b> Walk-in enrollment, payment, and assessment queues can become fragmented across manual forms and counters.</p><p class="feature-line"><b>Key features:</b> Check-in, SRN lookup, cashier downpayment flow, MARINA CSV exports, and real-time spoken queue announcements.</p><div class="tags"><span class="tag">React</span><span class="tag">Web Speech API</span><span class="tag">CSV Automation</span></div><button class="btn btn-secondary btn-small case-button">View Case Study <i data-lucide="arrow-up-right"></i></button></div>
+          </article>
+          <article class="card project-card reveal" data-category="pos" data-project="3">
+            <div class="project-visual"><span class="visual-label">04 / CAFE POINT OF SALE</span><div class="visual-window"><i style="--h:45%"></i><i style="--h:92%"></i><i style="--h:70%"></i><i style="--h:55%"></i><i style="--h:82%"></i><i style="--h:36%"></i></div></div>
+            <div class="project-body"><span class="project-index">POS &amp; SPECIALIZED APPS</span><h3>Commercial Cafe POS &amp; Barista KDS</h3><p class="problem"><b>Problem solved:</b> Cafe teams need order accuracy and clear handoffs between cashier, barista, and kitchen without relying on expensive cloud POS subscriptions.</p><p class="feature-line"><b>Key features:</b> PH VAT computation, ESC/POS receipts, shot timers, and kitchen/barista display routing.</p><div class="tags"><span class="tag">Node.js</span><span class="tag">SQLite</span><span class="tag">ESC/POS</span><span class="tag">Responsive UI</span></div><button class="btn btn-secondary btn-small case-button">View Case Study <i data-lucide="arrow-up-right"></i></button></div>
+          </article>
+          <article class="card project-card reveal" data-category="enterprise" data-project="4">
+            <div class="project-visual"><span class="visual-label">05 / ROLE-BASED PORTAL</span><div class="visual-window"><i style="--h:72%"></i><i style="--h:52%"></i><i style="--h:90%"></i><i style="--h:63%"></i><i style="--h:42%"></i><i style="--h:80%"></i></div></div>
+            <div class="project-body"><span class="project-index">ENTERPRISE &amp; OPS</span><h3>Role-Based Enterprise Operations Portal</h3><p class="problem"><b>Problem solved:</b> Cross-department processes become difficult to monitor when every team relies on separate spreadsheets and chat threads.</p><p class="feature-line"><b>Key features:</b> Role-specific workspaces for Operations, Billing, Store Clerks, Security Logistics, and Executive Admins.</p><div class="tags"><span class="tag">JavaScript</span><span class="tag">Supabase</span><span class="tag">RBAC</span></div><button class="btn btn-secondary btn-small case-button">View Case Study <i data-lucide="arrow-up-right"></i></button></div>
+          </article>
+          <article class="card project-card reveal" data-category="pos" data-project="5">
+            <div class="project-visual"><span class="visual-label">06 / OFFLINE GPS PWA</span><div class="visual-window"><i style="--h:25%"></i><i style="--h:48%"></i><i style="--h:68%"></i><i style="--h:92%"></i><i style="--h:72%"></i><i style="--h:98%"></i></div></div>
+            <div class="project-body"><span class="project-index">POS &amp; SPECIALIZED APPS</span><h3>VeloPulse Offline GPS Tracker</h3><p class="problem"><b>Problem solved:</b> Cyclists need ride metrics and route recording even on long routes with unreliable mobile signal.</p><p class="feature-line"><b>Key features:</b> Installable speedometer, geolocation-based route tracking, and offline ride data storage.</p><div class="tags"><span class="tag">PWA</span><span class="tag">Geolocation API</span><span class="tag">Offline Storage</span></div><button class="btn btn-secondary btn-small case-button">View Case Study <i data-lucide="arrow-up-right"></i></button></div>
+          </article>
+          <div class="empty-state" id="emptyState">No projects in this category yet.</div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="arsenal">
+      <div class="container">
+        <div class="section-head reveal"><div class="eyebrow">Technical arsenal</div><h2>The right tool for the real constraint.</h2><p>I choose technology based on reliability, maintainability, user needs, and the operating environment—not complexity for its own sake.</p></div>
+        <div class="arsenal">
+          <article class="card reveal"><h3><i data-lucide="panels-top-left" class="accent"></i> Frontend &amp; UI</h3><div class="tags"><span class="tag">HTML5</span><span class="tag">CSS3</span><span class="tag">JavaScript ES6+</span><span class="tag">React</span><span class="tag">Ionic</span><span class="tag">Multi-Morphism Design Systems</span></div></article>
+          <article class="card reveal"><h3><i data-lucide="database" class="accent"></i> Backend, Data &amp; Desktop</h3><div class="tags"><span class="tag">Node.js</span><span class="tag">Express</span><span class="tag">Python</span><span class="tag">SQLite</span><span class="tag">Supabase</span><span class="tag">Tesseract OCR</span><span class="tag">Excel/VBA Automation</span></div></article>
+          <article class="card reveal"><h3><i data-lucide="git-branch" class="accent"></i> DevOps &amp; Operations</h3><div class="tags"><span class="tag">Git / GitHub</span><span class="tag">Netlify</span><span class="tag">Vercel</span><span class="tag">Tailscale Networking</span><span class="tag">Process Mapping</span><span class="tag">Canva / Gantt</span><span class="tag">Cross-Department Workflow Design</span></div></article>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" style="background:var(--bg2)">
+      <div class="container workflow">
+        <div class="section-head reveal"><div class="eyebrow">Delivery approach</div><h2>From workflow friction to working software.</h2><p>Clear scope, practical milestones, and a solution your team can actually operate.</p><a class="btn btn-secondary" href="#contact">Start a conversation <i data-lucide="arrow-right"></i></a></div>
+        <div class="workflow-list">
+          <div class="workflow-step reveal"><span class="step-no">01</span><div><strong>Understand the operation</strong><span>Map users, handoffs, exceptions, existing tools, and the cost of the current process.</span></div></div>
+          <div class="workflow-step reveal"><span class="step-no">02</span><div><strong>Design the right-sized system</strong><span>Agree on core workflows, roles, data structure, offline requirements, and measurable outcomes.</span></div></div>
+          <div class="workflow-step reveal"><span class="step-no">03</span><div><strong>Build, test, and refine</strong><span>Deliver usable increments, validate real scenarios, and improve from team feedback.</span></div></div>
+          <div class="workflow-step reveal"><span class="step-no">04</span><div><strong>Deploy and hand over</strong><span>Set up access, documentation, backups, and a maintainable handover path.</span></div></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="contact">
+      <div class="container">
+        <div class="contact-panel reveal">
+          <div class="contact-intro"><div class="eyebrow">Client project scope / contact</div><h2>Have a workflow worth improving?</h2><p>Tell me what you're trying to achieve. Whether you're hiring for a role or need a custom system, I'll use your details to prepare a focused follow-up.</p><div class="contact-links">
+            <a class="btn btn-secondary btn-small" href="https://github.com/rumarcgroup-rgb" target="_blank" rel="noopener"><i data-lucide="github"></i> GitHub</a>
+            <!-- Replace the LinkedIn URL below with your real profile URL. -->
+            <a class="btn btn-secondary btn-small" href="https://www.linkedin.com/in/your-linkedin-profile/" target="_blank" rel="noopener"><i data-lucide="linkedin"></i> LinkedIn</a>
+            <!-- Replace assets/Rumar-Llegos-CV.pdf with your actual PDF resume path. -->
+            <a class="btn btn-secondary btn-small" href="assets/Rumar-Llegos-CV.pdf" download><i data-lucide="file-down"></i> Download CV</a>
+          </div></div>
+          <div class="contact-form-wrap">
+            <div class="mode-switch" role="group" aria-label="Inquiry type">
+              <button type="button" class="active" data-mode="role" aria-pressed="true">I'm Hiring for a Role</button>
+              <button type="button" data-mode="project" aria-pressed="false">I Need a Custom System Built</button>
+            </div>
+            <form id="inquiryForm">
+              <div class="form-grid">
+                <div class="field"><label for="name">Your name</label><input id="name" name="name" autocomplete="name" required placeholder="Name"></div>
+                <div class="field"><label for="email">Your email</label><input id="email" name="email" type="email" autocomplete="email" required placeholder="you@company.com"></div>
+                <div class="field full"><label for="organization">Company / organization</label><input id="organization" name="organization" placeholder="Company name"></div>
+                <div class="field" id="roleField"><label for="role">Role / position</label><input id="role" name="role" placeholder="e.g. Junior Full-Stack Developer"></div>
+                <div class="field" id="projectField" hidden><label for="projectType">Project type</label><select id="projectType" name="projectType"><option value="">Select a system type</option><option>Custom web app / PWA</option><option>Operations / HR / Billing portal</option><option>OCR / PDF automation</option><option>POS / Queue management</option><option>Local network / self-hosted system</option><option>Other / not sure yet</option></select></div>
+                <div class="field" id="timelineField" hidden><label for="timeline">Target timeline</label><select id="timeline" name="timeline"><option value="">Select a timeline</option><option>As soon as possible</option><option>Within 2–4 weeks</option><option>Within 1–3 months</option><option>Flexible / exploratory</option></select></div>
+                <div class="field full"><label for="message">How can I help?</label><textarea id="message" name="message" required placeholder="Share the role, workflow, challenge, or outcome you're looking for..."></textarea></div>
+              </div>
+              <div class="form-actions"><button class="btn btn-primary" type="submit">Prepare Email <i data-lucide="send"></i></button><button class="btn btn-secondary" type="button" id="copyEmail"><i data-lucide="copy"></i> Copy Email</button><span class="form-note">Opens your email app with the inquiry pre-filled.</span></div>
+            </form>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer><div class="container footer-inner"><span>© <span id="year"></span> Rumar Llegos. Built with intent, not bloat.</span><div class="footer-links"><a href="https://github.com/rumarcgroup-rgb" target="_blank" rel="noopener">GitHub</a><a href="#home">Back to top ↑</a></div></div></footer>
+
+  <div class="modal-backdrop" id="caseModal" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+    <div class="modal">
+      <div class="modal-head"><div><div class="eyebrow" id="modalCategory">CASE STUDY</div><h2 id="modalTitle">Project title</h2></div><button class="modal-close" id="modalClose" aria-label="Close case study"><i data-lucide="x"></i></button></div>
+      <div class="modal-content">
+        <h3>Problem &amp; outcome</h3><p id="modalProblem"></p>
+        <h3>Key capabilities</h3><ul id="modalFeatures"></ul>
+        <h3>Architecture breakdown</h3><div class="architecture" id="architecture"></div>
+        <h3>Project preview</h3>
+        <div class="carousel" id="previewCarousel" aria-live="polite"><div><strong>SCREENSHOT 01</strong><p>Project interface preview placeholder</p></div></div>
+        <div class="carousel-controls"><button id="prevSlide" aria-label="Previous preview"><i data-lucide="chevron-left"></i></button><span class="mono muted" id="slideCount" style="font-size:.72rem">01 / 03</span><button id="nextSlide" aria-label="Next preview"><i data-lucide="chevron-right"></i></button></div>
+        <p class="form-note" style="margin-top:18px">To add real visuals, replace the preview placeholders in the project data with images such as <code>assets/project-1.png</code>. Add a live demo URL when a public demo is ready.</p>
+      </div>
+    </div>
+  </div>
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script>
+    // EDIT THESE CONTACT DETAILS before publishing. The LinkedIn and CV links are placeholders above.
+    const CONTACT_EMAIL = "your-email@example.com"; // Replace with your professional email address.
+    const projects = [
+      {title:"Offline Payslip OCR & Auto-Splitter Suite",category:"Desktop & OCR",problem:"Payroll and document teams can spend hours manually separating multi-client payslip PDFs, checking extracted values, and filing the output. This desktop-first workflow brings extraction, validation, and organization into one local utility.",features:["OCR extraction of payslip fields using Tesseract","Calculation checks to flag values that need human review","Automatic PDF splitting and client folder organization","Excel and ZIP exports plus searchable local vault"],architecture:[["Input","Multi-client PDF files"],["Processing","PyMuPDF + Tesseract OCR"],["Validation","Rules and calculation checks"],["Storage","SQLite local index"],["Output","Folders, Excel and ZIP"],["Interface","Python desktop utility"]],stack:["Python","Tesseract OCR","PyMuPDF","SQLite"],slides:["Local document intake and batch selection","OCR extraction, review and validation workspace","Organized client folders and export results"]},
+      {title:"24/7 Self-Hosted Payslip & Billing Trackers",category:"Enterprise & Ops",problem:"Client delivery records and quarterly billing follow-ups can become fragmented across spreadsheets and messages. A self-hosted tracker centralizes purchaser records, delivery status, and billing-cycle visibility while keeping data on infrastructure controlled by the business.",features:["Multi-purchaser and client delivery tracking","Quarterly billing cycle status and follow-up views","Responsive PWA for local-network access","Remote access through a private Tailscale network"],architecture:[["Users","Operations and billing staff"],["Interface","Responsive PWA"],["API","Node.js + Express"],["Database","SQLite"],["Network","LAN + Tailscale"],["Operations","Local backups and admin controls"]],stack:["Node.js","Express","SQLite","PWA","Tailscale"],slides:["Purchaser and delivery dashboard","Quarterly billing tracker","Remote access and local deployment overview"]},
+      {title:"Maritime Training Enrollment & Voice PA Queue System",category:"POS & Specialized Apps",problem:"A training or assessment center needs a predictable journey from entrance check-in through records lookup and cashier payment, with clear queue calls to reduce confusion and counter congestion.",features:["Walk-in and assisted enrollment check-in","SRN lookup and cashier downpayment workflow","MARINA-ready CSV export workflow","Real-time queue announcements using browser Text-to-Speech"],architecture:[["Front desk","Check-in and registration"],["Records","SRN lookup and enrollment data"],["Cashier","Downpayment and transaction flow"],["Queue","Number assignment and call state"],["Voice PA","Web Speech API announcements"],["Export","CSV reporting workflow"]],stack:["React","Web Speech API","CSV Automation"],slides:["Enrollment check-in and SRN lookup","Cashier payment and queue status","Voice PA call and export workflow"]},
+      {title:"Commercial Cafe POS & Barista KDS (BARISTA Trainer)",category:"POS & Specialized Apps",problem:"Independent cafes need reliable order capture and handoffs between cashier, barista, and kitchen. A local-network POS can keep service moving without depending on a cloud subscription.",features:["Point-of-sale workflow with Philippine 12% VAT computation","ESC/POS thermal receipt printing integration","Espresso shot extraction timers for barista workflow","Kitchen and barista display routing on a local network"],architecture:[["Cashier","Order entry and checkout"],["POS API","Node.js order and tax logic"],["Database","SQLite local persistence"],["Printing","ESC/POS thermal printer"],["KDS","Kitchen and barista routing"],["Tools","Shot timer and service workflow"]],stack:["Node.js","SQLite","ESC/POS","Responsive UI"],slides:["POS order entry and checkout","Barista / kitchen display routing","Shot timer and thermal receipt flow"]},
+      {title:"Role-Based Enterprise Operations Portal",category:"Enterprise & Ops",problem:"When teams depend on separate spreadsheets and chat threads, managers lose visibility into ownership, status, and handoffs. A role-based portal gives each department a focused workspace within one operational system.",features:["Role-based access for Operations Officers and Billing Staff","Store Clerk and Security Logistics SOA/ATD workflows","Executive Admin overview and monitoring","Shared records, status tracking, and controlled permissions"],architecture:[["Identity","Authenticated users"],["Access","Role-based access control"],["Frontend","Department-specific dashboards"],["Data","Supabase tables and storage"],["Workflows","SOA / ATD and billing"],["Admin","Executive oversight"]],stack:["JavaScript","Supabase","Role-Based Access Control"],slides:["Role-based dashboard overview","Operations and logistics tracking","Executive administration view"]},
+      {title:"VeloPulse Offline GPS Tracker",category:"POS & Specialized Apps",problem:"Long-distance cycling routes can pass through areas with weak or no mobile signal. A lightweight installable PWA records ride metrics and route points with offline storage.",features:["Installable cycling speedometer interface","Geolocation-based speed and route tracking","Offline storage for recorded ride data","Designed for zero-signal ride segments"],architecture:[["Device","Mobile browser / installed PWA"],["Sensors","Geolocation API"],["Engine","Speed and route calculations"],["Storage","Offline local storage"],["Interface","Ride dashboard"],["Export","Route data review"]],stack:["PWA","Geolocation API","Offline Storage"],slides:["Live cycling speedometer","Route recording and GPS points","Offline ride history"] }
+    ];
+    const $ = (s, root=document) => root.querySelector(s);
+    const $$ = (s, root=document) => [...root.querySelectorAll(s)];
+    const themeNames = {executive:"Executive Glass",clay:"Soft Clay",hud:"Cyber HUD"};
+    const body = document.body;
+    const themeButton = $("#themeButton"), themeMenu = $("#themeMenu");
+    function setTheme(theme){
+      body.dataset.theme = theme; $("#themeLabel").textContent = themeNames[theme];
+      $$(".theme-option").forEach(b=>b.setAttribute("aria-checked",String(b.dataset.themeChoice===theme)));
+      themeMenu.classList.remove("open"); themeButton.setAttribute("aria-expanded","false");
+      document.querySelector('meta[name="theme-color"]').content = theme==="clay"?"#eee9e1":theme==="hud"?"#07090d":"#0b0f19";
+      try{localStorage.setItem("rumar-portfolio-theme",theme)}catch(e){}
+    }
+    try{const saved=localStorage.getItem("rumar-portfolio-theme");if(saved&&themeNames[saved])setTheme(saved)}catch(e){}
+    themeButton.addEventListener("click",()=>{const open=themeMenu.classList.toggle("open");themeButton.setAttribute("aria-expanded",String(open))});
+    $$(".theme-option").forEach(b=>b.addEventListener("click",()=>setTheme(b.dataset.themeChoice)));
+    document.addEventListener("click",e=>{if(!e.target.closest(".theme-wrap")){themeMenu.classList.remove("open");themeButton.setAttribute("aria-expanded","false")}});
+    const navLinks=$("#navLinks"),menuToggle=$("#menuToggle");
+    menuToggle.addEventListener("click",()=>{const open=navLinks.classList.toggle("open");menuToggle.setAttribute("aria-expanded",String(open));menuToggle.setAttribute("aria-label",open?"Close navigation menu":"Open navigation menu")});
+    $$("#navLinks a").forEach(a=>a.addEventListener("click",()=>{navLinks.classList.remove("open");menuToggle.setAttribute("aria-expanded","false")}));
+    $$(".filter").forEach(btn=>btn.addEventListener("click",()=>{
+      const filter=btn.dataset.filter; $$(".filter").forEach(b=>{b.classList.toggle("active",b===btn);b.setAttribute("aria-pressed",String(b===btn))});
+      let count=0; $$(".project-card").forEach(card=>{const show=filter==="all"||card.dataset.category===filter;card.hidden=!show;if(show)count++});
+      $("#projectCount").textContent=String(count).padStart(2,"0")+" PROJECTS";$("#emptyState").style.display=count?"none":"block";
+    }));
+    const modal=$("#caseModal");let activeProject=0,activeSlide=0,previousFocus=null;
+    function renderSlide(){const p=projects[activeProject];$("#previewCarousel").innerHTML=`<div><strong>SCREENSHOT ${String(activeSlide+1).padStart(2,"0")}</strong><p>${p.slides[activeSlide]}</p><span class="form-note">Replace with a real screenshot asset when available.</span></div>`;$("#slideCount").textContent=`${String(activeSlide+1).padStart(2,"0")} / ${String(p.slides.length).padStart(2,"0")}`}
+    function openCase(index,trigger){const p=projects[index];activeProject=index;activeSlide=0;previousFocus=trigger;
+      $("#modalCategory").textContent=p.category.toUpperCase();$("#modalTitle").textContent=p.title;$("#modalProblem").textContent=p.problem;
+      $("#modalFeatures").innerHTML=p.features.map(x=>`<li>${x}</li>`).join("");
+      $("#architecture").innerHTML=p.architecture.map(([a,b])=>`<div class="arch-node"><i data-lucide="layers"></i><strong>${a}</strong><br><span class="muted">${b}</span></div>`).join("");
+      renderSlide();modal.classList.add("open");document.body.style.overflow="hidden";$("#modalClose").focus();if(window.lucide)lucide.createIcons();
+    }
+    function closeCase(){modal.classList.remove("open");document.body.style.overflow="";if(previousFocus)previousFocus.focus()}
+    $$(".case-button").forEach(b=>b.addEventListener("click",()=>openCase(Number(b.closest(".project-card").dataset.project),b)));
+    $("#modalClose").addEventListener("click",closeCase);modal.addEventListener("click",e=>{if(e.target===modal)closeCase()});
+    $("#prevSlide").addEventListener("click",()=>{activeSlide=(activeSlide+projects[activeProject].slides.length-1)%projects[activeProject].slides.length;renderSlide()});
+    $("#nextSlide").addEventListener("click",()=>{activeSlide=(activeSlide+1)%projects[activeProject].slides.length;renderSlide()});
+    document.addEventListener("keydown",e=>{if(e.key==="Escape"){if(modal.classList.contains("open"))closeCase();themeMenu.classList.remove("open");navLinks.classList.remove("open")}});
+    const modeButtons=$$(".mode-switch button");
+    function setMode(mode){modeButtons.forEach(b=>{b.classList.toggle("active",b.dataset.mode===mode);b.setAttribute("aria-pressed",String(b.dataset.mode===mode))});
+      const role=mode==="role";$("#roleField").hidden=!role;$("#projectField").hidden=role;$("#timelineField").hidden=role;
+      $("#role").required=role;$("#projectType").required=!role;$("#timeline").required=!role;
+    }
+    modeButtons.forEach(b=>b.addEventListener("click",()=>setMode(b.dataset.mode)));
+    function showToast(message){const t=$("#toast");t.textContent=message;t.classList.add("show");clearTimeout(showToast.timer);showToast.timer=setTimeout(()=>t.classList.remove("show"),2600)}
+    async function copyEmail(){try{await navigator.clipboard.writeText(CONTACT_EMAIL);showToast("Email copied to clipboard!")}catch(e){const ta=document.createElement("textarea");ta.value=CONTACT_EMAIL;ta.style.position="fixed";ta.style.opacity="0";document.body.appendChild(ta);ta.select();try{document.execCommand("copy");showToast("Email copied to clipboard!")}catch(err){showToast("Copy unavailable — use "+CONTACT_EMAIL)}ta.remove()}}
+    $("#copyEmail").addEventListener("click",copyEmail);
+    $("#inquiryForm").addEventListener("submit",e=>{e.preventDefault();const data=new FormData(e.currentTarget);const mode=$(".mode-switch button.active").dataset.mode;
+      const subject=mode==="role"?"Hiring inquiry — Rumar Llegos":"Custom system project inquiry — Rumar Llegos";
+      const lines=[`Name: ${data.get("name")}`,`Email: ${data.get("email")}`,`Company: ${data.get("organization")||"Not provided"}`,mode==="role"?`Role: ${data.get("role")}`:`Project type: ${data.get("projectType")}\nTimeline: ${data.get("timeline")}`,"", "Message:",data.get("message")];
+      window.location.href=`mailto:${encodeURIComponent(CONTACT_EMAIL)}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(lines.join("\n"))}`;
+    });
+    $("#year").textContent=new Date().getFullYear();
+    const observer=new IntersectionObserver(entries=>entries.forEach(entry=>{if(entry.isIntersecting){entry.target.classList.add("visible");observer.unobserve(entry.target)}}),{threshold:.12});
+    $$(".reveal").forEach(el=>observer.observe(el));
+    if(window.lucide)lucide.createIcons();
+  </script>
+</body>
+</html>
